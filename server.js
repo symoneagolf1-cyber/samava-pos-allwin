@@ -42,7 +42,10 @@ function startServer(dataDir, port = 3001) {
       ticketAddress: '',
       ticketPhone: '',
       ticketFooter: 'شكراً لزيارتكم',
-      ticketWidth: '80mm'
+      ticketWidth: '80mm',
+      ticketFontSize: 13,
+      ticketShowCashier: true,
+      ticketShowDate: true
     },
     users: [
       { id: 'u1', name: 'المسؤول', pin: '1234', role: 'admin', phone: '', note: 'إدارة كاملة' },
@@ -56,7 +59,6 @@ function startServer(dataDir, port = 3001) {
     sales: [],
     expenses: []
   };
-
   if (!fs.existsSync(DB_FILE)) {
     fs.writeFileSync(DB_FILE, JSON.stringify(defaultDB, null, 2));
   }
@@ -81,6 +83,7 @@ function startServer(dataDir, port = 3001) {
     return ['pos', 'cash', 'network'];
   }
   const getUserPerms = (u) => (Array.isArray(u.perms) ? u.perms : defaultPerms(u.role || 'cashier'));
+
   function computeShift(db, userId) {
     const shift = db.activeShifts[userId];
     if (!shift) return null;
@@ -113,7 +116,6 @@ function startServer(dataDir, port = 3001) {
   app.get('/api/network', (req, res) => {
     res.json({ port, hostname: os.hostname(), urls: getLocalUrls(port) });
   });
-
   app.get('/api/ticket', (req, res) => {
     const s = readDB().settings || {};
     res.json({
@@ -121,7 +123,10 @@ function startServer(dataDir, port = 3001) {
       address: s.ticketAddress || '',
       phone: s.ticketPhone || '',
       footer: s.ticketFooter || 'شكراً لزيارتكم',
-      width: s.ticketWidth === '58mm' ? '58mm' : '80mm'
+      width: s.ticketWidth === '58mm' ? '58mm' : '80mm',
+      fontSize: Number(s.ticketFontSize) || 13,
+      showCashier: s.ticketShowCashier !== false,
+      showDate: s.ticketShowDate !== false
     });
   });
 
@@ -132,10 +137,46 @@ function startServer(dataDir, port = 3001) {
     db.settings.ticketPhone = String(req.body.phone || '').trim();
     db.settings.ticketFooter = String(req.body.footer || '').trim();
     db.settings.ticketWidth = req.body.width === '58mm' ? '58mm' : '80mm';
+    db.settings.ticketFontSize = Math.max(10, Math.min(20, Number(req.body.fontSize) || 13));
+    db.settings.ticketShowCashier = Boolean(req.body.showCashier);
+    db.settings.ticketShowDate = Boolean(req.body.showDate);
     writeDB(db);
     res.json({ ok: true });
   });
 
+  const DEFAULT_QUICK_ITEMS = [
+    { code: 'NO-BC-1', name: 'خبز', price: 1.20, ico: '🥖', color: '#1e293b' },
+    { code: 'NO-BC-2', name: 'كيس بلاستيك', price: 0.50, ico: '🛍️', color: '#334155' },
+    { code: 'NO-BC-3', name: 'ماء 0.5L', price: 3.00, ico: '💧', color: '#0369a1' },
+    { code: 'NO-BC-4', name: 'ماء 1.5L', price: 6.00, ico: '🧴', color: '#0284c7' },
+    { code: 'NO-BC-5', name: 'قهوة', price: 7.00, ico: '☕', color: '#78350f' },
+    { code: 'NO-BC-6', name: 'بيض (وحدة)', price: 1.50, ico: '🥚', color: '#0f766e' }
+  ];
+
+  app.get('/api/quick-items', (req, res) => {
+    const db = readDB();
+    const items = Array.isArray(db.quickItems) && db.quickItems.length
+      ? db.quickItems
+      : DEFAULT_QUICK_ITEMS;
+    res.json(items);
+  });
+
+  app.post('/api/quick-items', (req, res) => {
+    const { items } = req.body;
+    if (!Array.isArray(items)) return res.status(400).json({ error: 'لائحة غير صالحة' });
+    const db = readDB();
+    db.quickItems = items
+      .filter((x) => x && String(x.name || '').trim())
+      .map((x, idx) => ({
+        code: String(x.code || ('NO-BC-' + Date.now() + '-' + idx)),
+        name: String(x.name).trim(),
+        price: Math.max(0, Number(x.price) || 0),
+        ico: String(x.ico || '📦').trim() || '📦',
+        color: String(x.color || '#1e293b').trim() || '#1e293b'
+      }));
+    writeDB(db);
+    res.json({ ok: true, items: db.quickItems });
+  });
   app.get('/api/users', (req, res) => {
     const db = readDB();
     const withPins = req.query.adminPin && String(req.query.adminPin) === String(db.settings.adminPin);
@@ -361,7 +402,6 @@ function startServer(dataDir, port = 3001) {
 
     for (const it of items) {
       const qty = Math.max(1, Number(it.qty) || 1);
-  
       if (it.isFree) {
         const freePrice = Math.max(0, Number(it.price) || 0);
         subtotal += freePrice * qty;
