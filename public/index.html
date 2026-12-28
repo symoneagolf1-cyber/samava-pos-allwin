@@ -8,59 +8,92 @@
     body { margin: 0; font-family: Tahoma, Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
     header { background: #0f766e; color: #fff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     header h1 { margin: 0; font-size: 17px; }
-    .head-actions { display: flex; gap: 8px; align-items: center; }
+    .head-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .badge { background: rgba(255,255,255,.18); padding: 6px 10px; border-radius: 8px; font-size: 13px; }
-    .container { max-width: 1120px; margin: 18px auto; padding: 0 14px; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 20px; }
-    .tile { background: #fff; border-radius: 14px; padding: 30px 16px; text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.08); font-size: 19px; font-weight: bold; border: 2px solid transparent; }
+    .container { max-width: 1140px; margin: 18px auto; padding: 0 14px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+    .tile { background: #fff; border-radius: 14px; padding: 24px 14px; text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.08); font-size: 16px; font-weight: bold; border: 2px solid transparent; }
     .tile:hover { border-color: #0f766e; }
-    .tile span { display: block; font-size: 38px; margin-bottom: 10px; }
+    .tile .ico { display: block; font-size: 36px; margin-bottom: 8px; }
+    .tile small { display: block; font-size: 12px; color: #64748b; font-weight: normal; margin-top: 4px; }
     .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+    input, select, button { padding: 9px 11px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13.5px; }
     input, select { flex: 1; min-width: 120px; }
     button { background: #0f766e; color: #fff; border: none; font-weight: bold; cursor: pointer; }
     button.sec { background: #334155; }
     button.blue { background: #0369a1; }
     button.warn { background: #b91c1c; }
+    button.mini { padding: 5px 9px; font-size: 12px; }
+    .url-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .url-code { direction: ltr; font-family: Consolas, monospace; font-size: 15px; font-weight: bold; color: #0369a1; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: center; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: center; }
     .neg { color: #b91c1c; font-weight: bold; }
     .pos { color: #15803d; font-weight: bold; }
     .hide { display: none; }
+    @media (max-width: 820px) { .grid { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
 <body>
   <header>
-    <h1>SAMAVA Caisse</h1>
+    <h1>🛒 SAMAVA Caisse</h1>
     <div class="head-actions">
-      <span id="userBadge" class="badge">لا يوجد مستخدم نشط</span>
-      <button class="sec" onclick="switchAccount()">تبديل المستخدم</button>
-      <button class="sec" onclick="showView('home')">القائمة الرئيسية</button>
+      <span id="userBadge" class="badge">👤 لا يوجد مستخدم نشط</span>
+      <button class="sec" onclick="switchAccount()">🔄 تبديل المستخدم</button>
+      <button class="sec" onclick="showView('home')">🏠 الرئيسية</button>
     </div>
   </header>
+
   <div class="container">
-    <div id="view-login" class="card" style="max-width:460px;margin:40px auto">
-      <h3>دخول المستخدم وفتح النوبة</h3>
+    <div id="view-login" class="card" style="max-width:460px;margin:36px auto">
+      <h3>🔐 دخول المستخدم وفتح النوبة</h3>
       <div class="row"><select id="loginUser"></select></div>
       <div class="row"><input id="loginPin" type="password" placeholder="رمز PIN (1111 أو 2222 أو 1234)" /></div>
       <div class="row"><input id="loginOpen" type="number" step="0.01" value="0" placeholder="رصيد بداية النوبة DH" /></div>
-      <div class="row"><button onclick="openShift()">دخول / متابعة النوبة</button></div>
+      <div class="row"><button onclick="openShift()">✅ دخول / متابعة النوبة</button></div>
     </div>
+
     <div id="view-home" class="grid hide">
-      <div class="tile" onclick="showView('pos')"><span>🧾</span>الكاشير والبيع</div>
-      <div class="tile" onclick="showView('cash')"><span>🔒</span>صندوقي و Clôture</div>
-      <div class="tile" onclick="showView('stock')"><span>📦</span>السطوك وجرد SAMAVA</div>
-      <div class="tile" onclick="showView('settings')"><span>⚙️</span>العمال والنسخ الاحتياطي</div>
+      <div class="tile" onclick="showView('pos')"><span class="ico">🧾</span>الكاشير والبيع<small>مسح الباركود، الصرف، والطباعة</small></div>
+      <div class="tile" onclick="showView('cash')"><span class="ico">🔒</span>صندوقي و Clôture<small>المصاريف وإغلاق نوبة العامل</small></div>
+      <div class="tile" onclick="showView('stock')"><span class="ico">📦</span>السطوك وجرد SAMAVA<small>الأثمان واستقبال جرد الهاتف</small></div>
+      <div class="tile" onclick="showView('users')"><span class="ico">👥</span>المستخدمون والأكواد<small>إضافة العمال، الصلاحيات، و PIN</small></div>
+      <div class="tile" onclick="showView('network')"><span class="ico">📡</span>الشبكة وربط الهاتف<small>عنوان IP المحلي لتطبيق SAMAVA</small></div>
+      <div class="tile" onclick="showView('backup')"><span class="ico">💾</span>النسخ الاحتياطي والسجل<small>حفظ تلقائي وتقارير Clôture</small></div>
     </div>
+
     <div id="view-pos" class="hide">
       <div class="card">
+        <div style="font-size:12px;font-weight:bold;color:#475569;margin-bottom:6px">أزرار سريعة (منتجات بدون باركود)</div>
+        <div id="quickGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px"></div>
+      </div>
+      <div class="card">
         <div class="row">
-          <input id="posScan" placeholder="امسح الباركود واضغط Enter" />
-          <button onclick="addToCart()">إضافة للسلة</button>
-          <input id="paidCash" type="number" step="0.01" placeholder="المبلغ المدفوع DH" oninput="calcChange()" />
-          <button onclick="checkout('cash')">بيع نقداً (Espèces)</button>
-          <button class="blue" onclick="checkout('card')">بيع بالبطاقة (TPE)</button>
+          <input id="posScan" placeholder="📷 امسح الباركود أو ابحث بالاسم واضغط Enter" />
+          <button onclick="addToCart()">➕ إضافة</button>
+          <input id="freeName" placeholder="اسم منتج حر (مثلاً: Divers)" />
+          <input id="freePrice" type="number" step="0.01" placeholder="الثمن DH" style="max-width:110px" />
+          <button class="sec" onclick="addFreeItem()">+ منتج حر</button>
+        </div>
+        <div class="row">
+          <input id="paidCash" type="number" step="0.01" placeholder="💵 المدفوع DH" oninput="calcChange()" />
+          <button class="mini sec" onclick="setPaid(20)">20</button>
+          <button class="mini sec" onclick="setPaid(50)">50</button>
+          <button class="mini sec" onclick="setPaid(100)">100</button>
+          <button class="mini sec" onclick="setPaid(200)">200</button>
+          <input id="discVal" type="number" step="0.01" value="0" placeholder="تخفيض" style="max-width:95px" oninput="calcChange()" />
+          <select id="discType" style="max-width:90px" onchange="calcChange()">
+            <option value="dh">DH</option>
+            <option value="pct">%</option>
+          </select>
+        </div>
+        <div class="row">
+          <button onclick="checkout('cash')">💵 بيع نقداً + طباعة</button>
+          <button class="blue" onclick="checkout('card')">💳 بيع بالبطاقة (TPE)</button>
+          <button class="sec" onclick="holdSale()">تعليق السلة (<span id="heldCount">0</span>)</button>
+          <button class="sec" onclick="resumeSale()">استرجاع سلة</button>
+          <button class="warn" onclick="clearCart()">إفراغ السلة</button>
         </div>
         <table>
           <thead><tr><th>المنتج</th><th>الكمية</th><th>ثمن البيع</th><th>المجموع</th><th>حذف</th></tr></thead>
@@ -69,22 +102,23 @@
         <h3 id="cartTotal">المجموع: 0.00 DH | الباقي للزبون: 0.00 DH</h3>
       </div>
     </div>
+
     <div id="view-cash" class="hide">
       <div class="card">
         <h3 id="shiftStats"></h3>
         <div class="row">
-          <input id="exLabel" placeholder="سبب المصروف" />
+          <input id="exLabel" placeholder="📝 سبب المصروف" />
           <input id="exAmount" type="number" step="0.01" placeholder="المبلغ DH" />
-          <button onclick="addExpense()">تسجيل مصروف باسمي</button>
+          <button onclick="addExpense()">➕ تسجيل مصروف باسمي</button>
         </div>
       </div>
       <div class="card">
-        <h3>إغلاق نوبتي (Clôture)</h3>
+        <h3>🔒 إغلاق نوبتي (Clôture)</h3>
         <div class="row">
           <input id="clCounted" type="number" step="0.01" placeholder="الفلوس المحسوبة فالصندوق DH" />
           <input id="clPin" type="password" placeholder="رمز PIN للتأكيد" />
           <input id="clNote" placeholder="ملاحظة" />
-          <button class="warn" onclick="closeShift()">إغلاق النوبة</button>
+          <button class="warn" onclick="closeShift()">🔒 إغلاق وطباعة التقرير</button>
         </div>
       </div>
       <div class="card">
@@ -94,6 +128,7 @@
         </table>
       </div>
     </div>
+
     <div id="view-stock" class="hide">
       <div class="card">
         <div class="row">
@@ -102,11 +137,11 @@
           <input id="pStock" type="number" placeholder="الكمية" />
           <input id="pCost" type="number" step="0.01" placeholder="ثمن الشراء DH" />
           <input id="pPrice" type="number" step="0.01" placeholder="ثمن البيع DH" />
-          <button onclick="saveProduct()">حفظ</button>
+          <button onclick="saveProduct()">💾 حفظ</button>
         </div>
         <div class="row">
-          <button class="sec" onclick="loadStock()">تحديث من هاتف SAMAVA</button>
-          <button class="blue" onclick="applyStock()">اعتماد جرد الهاتف</button>
+          <button class="sec" onclick="loadStock()">🔄 تحديث من هاتف SAMAVA</button>
+          <button class="blue" onclick="applyStock()">✅ اعتماد جرد الهاتف</button>
         </div>
       </div>
       <div class="card">
@@ -116,9 +151,55 @@
         </table>
       </div>
     </div>
-    <div id="view-settings" class="hide">
+
+    <div id="view-users" class="hide">
       <div class="card">
-        <h3>النسخ الاحتياطي التلقائي</h3>
+        <h3>➕ إضافة مستخدم جديد</h3>
+        <div class="row">
+          <input id="uName" placeholder="الاسم الكامل للعامل" />
+          <select id="uRole">
+            <option value="cashier">🧾 كاشير</option>
+            <option value="stock">📦 عامل مخزن</option>
+            <option value="admin">👑 مسؤول</option>
+          </select>
+          <input id="uPin" placeholder="رمز PIN الخاص به" />
+        </div>
+        <div class="row">
+          <input id="uPhone" placeholder="رقم الهاتف (اختياري)" />
+          <input id="uNote" placeholder="ملاحظة / الفترة (صباح، مساء...)" />
+          <input id="uAdminPin" type="password" placeholder="رمز المسؤول (1234)" />
+          <button onclick="addUser()">✅ إضافة المستخدم</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <h3 style="margin:0;flex:1">👥 لائحة المستخدمين والأكواد</h3>
+          <input id="revealPin" type="password" placeholder="رمز المسؤول لإظهار الأكواد (1234)" style="max-width:240px" />
+          <button class="blue" onclick="loadUsersTable(true)">👁️ إظهار الأكواد</button>
+        </div>
+        <table>
+          <thead><tr><th>الاسم</th><th>الدور</th><th>الهاتف / الفترة</th><th>الحالة</th><th>رمز PIN</th><th>إجراءات</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="view-network" class="hide">
+      <div class="card">
+        <h3>📡 ربط تطبيق الهاتف SAMAVA عبر الشبكة الداخلية (Wi-Fi)</h3>
+        <p>تأكد أن الهاتف والحاسوب متصلان بنفس شبكة Wi-Fi، ثم انسخ الرابط أسفله والصقه في خانة <b>عنوان حاسوب الكاشير</b> داخل تطبيق الهاتف:</p>
+        <div id="netUrls"></div>
+        <div class="row">
+          <button class="blue" onclick="loadNetwork()">🔄 تحديث عناوين الشبكة</button>
+          <button class="sec" onclick="testPing()">✅ اختبار استجابة الخادم</button>
+        </div>
+        <div id="netStatus"></div>
+      </div>
+    </div>
+
+    <div id="view-backup" class="hide">
+      <div class="card">
+        <h3>💾 النسخ الاحتياطي التلقائي</h3>
         <div class="row">
           <select id="bkMinutes">
             <option value="10">كل 10 دقائق</option>
@@ -127,22 +208,13 @@
             <option value="0">إيقاف</option>
           </select>
           <input id="bkDir" placeholder="مسار الحفظ (مثلاً E:\SAMAVA_Backup أو فارغ)" />
-          <button onclick="saveBackup()">حفظ</button>
-          <button class="blue" onclick="backupNow()">نسخة الآن</button>
+          <button onclick="saveBackup()">💾 حفظ</button>
+          <button class="blue" onclick="backupNow()">⚡ نسخة الآن</button>
         </div>
         <div id="bkInfo"></div>
       </div>
       <div class="card">
-        <h3>إضافة مستخدم جديد</h3>
-        <div class="row">
-          <input id="uName" placeholder="اسم العامل" />
-          <input id="uPin" placeholder="رمز PIN الخاص به" />
-          <input id="uAdminPin" type="password" placeholder="رمز المسؤول (1234)" />
-          <button onclick="addUser()">إضافة</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3>سجل Clôture لكل مستخدم</h3>
+        <h3>📋 سجل Clôture لكل مستخدم</h3>
         <table>
           <thead><tr><th>المستخدم</th><th>نقداً</th><th>بطاقة</th><th>المصاريف</th><th>المتوقع</th><th>المحسوب</th><th>الفارق</th><th>التاريخ</th></tr></thead>
           <tbody id="clBody"></tbody>
@@ -150,65 +222,359 @@
       </div>
     </div>
   </div>
+
   <script>
     let currentUser = null;
     let products = [];
     let cart = [];
+    let heldCarts = JSON.parse(localStorage.getItem('samava_held_carts') || '[]');
     const byId = (id) => document.getElementById(id);
+    const roleLabel = (r) => r === 'admin' ? '👑 مسؤول' : r === 'stock' ? '📦 مخزن' : '🧾 كاشير';
+
+    const QUICK_ITEMS = [
+      { code: 'NO-BC-1', name: 'خبز', price: 1.20, ico: '🥖' },
+      { code: 'NO-BC-2', name: 'كيس بلاستيك', price: 0.50, ico: '🛍️' },
+      { code: 'NO-BC-3', name: 'ماء 0.5L', price: 3.00, ico: '💧' },
+      { code: 'NO-BC-4', name: 'ماء 1.5L', price: 6.00, ico: '🧴' },
+      { code: 'NO-BC-5', name: 'قهوة', price: 7.00, ico: '☕' },
+      { code: 'NO-BC-6', name: 'بيض (وحدة)', price: 1.50, ico: '🥚' }
+    ];
+
     function showView(name) {
       if (!currentUser && name !== 'login') name = 'login';
-      ['login', 'home', 'pos', 'cash', 'stock', 'settings'].forEach((v) => byId('view-' + v).classList.toggle('hide', v !== name));
-      if (name === 'login') loadUsers();
+      ['login', 'home', 'pos', 'cash', 'stock', 'users', 'network', 'backup'].forEach((v) => {
+        byId('view-' + v).classList.toggle('hide', v !== name);
+      });
+      if (name === 'login') loadUsersLogin();
       if (name === 'pos' || name === 'stock') loadStock();
+      if (name === 'pos') { renderQuickGrid(); renderCart(); byId('posScan').focus(); }
       if (name === 'cash') loadShift();
-      if (name === 'settings') { loadBackup(); loadClosures(); }
-      if (name === 'pos') byId('posScan').focus();
+      if (name === 'users') loadUsersTable(false);
+      if (name === 'network') loadNetwork();
+      if (name === 'backup') { loadBackup(); loadClosures(); }
     }
-    function switchAccount() { currentUser = null; cart = []; byId('userBadge').textContent = 'لا يوجد مستخدم نشط'; showView('login'); }
-    async function loadUsers() {
+
+    function switchAccount() {
+      currentUser = null;
+      cart = [];
+      byId('userBadge').textContent = '👤 لا يوجد مستخدم نشط';
+      showView('login');
+    }
+
+    async function loadUsersLogin() {
       const users = await (await fetch('/api/users')).json();
-      byId('loginUser').innerHTML = users.map((u) => `<option value="${u.id}">${u.name}${u.hasOpenShift ? ' (مفتوحة)' : ''}</option>`).join('');
+      byId('loginUser').innerHTML = users.map((u) =>
+        `<option value="${u.id}">${u.name} - ${roleLabel(u.role)}${u.hasOpenShift ? ' (مفتوحة)' : ''}</option>`
+      ).join('');
     }
+
     async function openShift() {
-      const res = await fetch('/api/shift/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: byId('loginUser').value, pin: byId('loginPin').value, openingCash: byId('loginOpen').value }) });
+      const res = await fetch('/api/shift/open', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: byId('loginUser').value,
+          pin: byId('loginPin').value,
+          openingCash: byId('loginOpen').value
+        })
+      });
       const d = await res.json();
       if (!res.ok) return alert(d.error || 'خطأ');
-      currentUser = d.user; byId('loginPin').value = ''; byId('userBadge').textContent = 'المستخدم: ' + currentUser.name; showView('home');
+      currentUser = d.user;
+      byId('loginPin').value = '';
+      byId('userBadge').textContent = `👤 ${currentUser.name} (${roleLabel(currentUser.role)})`;
+      showView('home');
     }
+
+    function renderQuickGrid() {
+      const box = byId('quickGrid');
+      if (!box) return;
+      box.innerHTML = QUICK_ITEMS.map((q, idx) => `
+        <button type="button" class="sec" style="padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:3px" onclick="addQuickItem(${idx})">
+          <span style="font-size:22px">${q.ico}</span>
+          <span style="font-size:12.5px">${q.name}</span>
+          <span style="font-size:11px;color:#fde047">${q.price.toFixed(2)} DH</span>
+        </button>`).join('');
+      if (byId('heldCount')) byId('heldCount').textContent = heldCarts.length;
+    }
+
+    function addQuickItem(idx) {
+      const q = QUICK_ITEMS[idx];
+      const found = cart.find((x) => x.barcode === q.code);
+      if (found) found.qty++;
+      else cart.push({ barcode: q.code, name: q.name, price: q.price, qty: 1, isFree: true });
+      renderCart();
+    }
+
+    function addFreeItem() {
+      const price = Number(byId('freePrice').value);
+      if (Number.isNaN(price) || price <= 0) return alert('أدخل ثمناً صحيحاً للمنتج الحر');
+      const name = (byId('freeName').value || '').trim() || 'منتج حر';
+      cart.push({ barcode: 'LIBRE-' + Date.now(), name, price, qty: 1, isFree: true });
+      byId('freeName').value = '';
+      byId('freePrice').value = '';
+      renderCart();
+    }
+
+    function holdSale() {
+      if (!cart.length) return alert('السلة فارغة');
+      heldCarts.push({ at: new Date().toLocaleTimeString(), items: cart });
+      localStorage.setItem('samava_held_carts', JSON.stringify(heldCarts));
+      cart = [];
+      byId('discVal').value = '0';
+      renderCart();
+      renderQuickGrid();
+    }
+
+    function resumeSale() {
+      if (!heldCarts.length) return alert('لا توجد سلة معلّقة');
+      const last = heldCarts.pop();
+      localStorage.setItem('samava_held_carts', JSON.stringify(heldCarts));
+      cart = last.items;
+      renderCart();
+      renderQuickGrid();
+    }
+
+    function clearCart() {
+      if (!cart.length || !confirm('إفراغ السلة الحالية؟')) return;
+      cart = [];
+      byId('discVal').value = '0';
+      renderCart();
+    }
+
+    function addToCart() {
+      const q = byId('posScan').value.trim();
+      byId('posScan').value = '';
+      if (!q) return;
+      const p = products.find((x) => x.barcode === q || x.name.toLowerCase().includes(q.toLowerCase()));
+      if (!p) return alert('المنتج غير مسجل');
+      const found = cart.find((x) => x.barcode === p.barcode);
+      if (found) found.qty++;
+      else cart.push({ barcode: p.barcode, name: p.name, price: p.price, qty: 1 });
+      renderCart();
+    }
+
+    function stepQty(i, delta) {
+      cart[i].qty += delta;
+      if (cart[i].qty <= 0) cart.splice(i, 1);
+      renderCart();
+    }
+
+    function removeCart(i) {
+      cart.splice(i, 1);
+      renderCart();
+    }
+
+    function setPaid(v) {
+      byId('paidCash').value = v;
+      calcChange();
+    }
+
+    function getDiscountAmount(subtotal) {
+      const raw = Math.max(0, Number(byId('discVal').value) || 0);
+      const val = byId('discType').value === 'pct' ? subtotal * (raw / 100) : raw;
+      return Math.min(subtotal, Number(val.toFixed(2)));
+    }
+
+    function calcChange() {
+      const subtotal = cart.reduce((s, c) => s + c.qty * c.price, 0);
+      const disc = getDiscountAmount(subtotal);
+      const total = subtotal - disc;
+      const paid = Number(byId('paidCash').value) || 0;
+      const change = paid > total ? paid - total : 0;
+      byId('cartTotal').textContent = `المجموع: ${total.toFixed(2)} DH | التخفيض: ${disc.toFixed(2)} DH | الباقي للزبون: ${change.toFixed(2)} DH`;
+    }
+
+    function updateCartPrice(i, val) {
+      const newPrice = Number(val);
+      if (Number.isNaN(newPrice) || newPrice < 0) return;
+      cart[i].price = newPrice;
+      const prod = products.find((p) => String(p.barcode) === String(cart[i].barcode));
+      if (prod) prod.price = newPrice;
+      renderCart();
+    }
+
+    function renderCart() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      byId('cartBody').innerHTML = cart.map((c, i) => `
+        <tr>
+          <td>${c.name}</td>
+          <td><button class="mini sec" onclick="stepQty(${i},-1)">-</button> ${c.qty} <button class="mini sec" onclick="stepQty(${i},1)">+</button></td>
+          <td>${isAdmin
+            ? `<input type="number" step="0.01" min="0" value="${c.price.toFixed(2)}" style="width:88px;min-width:75px;text-align:center;padding:5px" onchange="updateCartPrice(${i}, this.value)" />`
+            : c.price.toFixed(2)}</td>
+          <td>${(c.qty * c.price).toFixed(2)}</td>
+          <td><button class="mini warn" onclick="removeCart(${i})">X</button></td>
+        </tr>`).join('');
+      calcChange();
+    }
+
+    async function checkout(payMethod) {
+      if (!cart.length) return;
+      const subtotal = cart.reduce((s, c) => s + c.qty * c.price, 0);
+      const discount = getDiscountAmount(subtotal);
+      const total = (subtotal - discount).toFixed(2);
+      const snapshot = cart.map((c) => `${c.name} x${c.qty} = ${(c.qty * c.price).toFixed(2)} DH`);
+      await fetch('/api/sale', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: cart, userId: currentUser.id, payMethod, discount })
+      });
+      if (payMethod === 'cash') {
+        printTicket('SAMAVA Caisse', [
+          `الكاشير: ${currentUser.name}`,
+          ...snapshot,
+          discount > 0 ? `التخفيض: -${discount.toFixed(2)} DH` : '',
+          `<hr><b>المجموع: ${total} DH</b>`
+        ].filter(Boolean));
+      }
+      cart = [];
+      byId('paidCash').value = '';
+      byId('discVal').value = '0';
+            renderCart();
+      loadStock();
+    }
+
+    async function loadUsersTable(withPin) {
+      const pin = withPin ? encodeURIComponent(byId('revealPin').value.trim()) : '';
+      const users = await (await fetch('/api/users' + (pin ? '?adminPin=' + pin : ''))).json();
+      byId('usersBody').innerHTML = users.map((u) => `
+        <tr>
+          <td><b>${u.name}</b></td>
+          <td>${roleLabel(u.role)}</td>
+          <td>${u.phone || '-'} ${u.note ? ' / ' + u.note : ''}</td>
+          <td>${u.hasOpenShift ? '🟢 نوبة مفتوحة' : '⚪ مغلقة'}</td>
+          <td style="direction:ltr;font-weight:bold">${u.pin}</td>
+          <td>
+            <button class="mini blue" onclick="changePin('${u.id}')">تغيير PIN</button>
+            ${u.id !== 'u1' ? `<button class="mini warn" onclick="deleteUser('${u.id}')">حذف</button>` : ''}
+          </td>
+        </tr>`).join('');
+    }
+
+    async function addUser() {
+      const res = await fetch('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: byId('uName').value,
+          role: byId('uRole').value,
+          pin: byId('uPin').value,
+          phone: byId('uPhone').value,
+          note: byId('uNote').value,
+          adminPin: byId('uAdminPin').value
+        })
+      });
+      const d = await res.json();
+      if (!res.ok) return alert(d.error || 'خطأ');
+      ['uName', 'uPin', 'uPhone', 'uNote'].forEach((k) => { byId(k).value = ''; });
+      loadUsersTable(Boolean(byId('revealPin').value));
+    }
+
+    async function changePin(userId) {
+      const adminPin = prompt('أدخل رمز المسؤول:');
+      const newPin = prompt('أدخل رمز PIN الجديد:');
+      if (!adminPin || !newPin) return;
+      const res = await fetch('/api/users/pin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, newPin, adminPin })
+      });
+      const d = await res.json();
+      if (!res.ok) return alert(d.error || 'خطأ');
+      loadUsersTable(true);
+    }
+
+    async function deleteUser(userId) {
+      const adminPin = prompt('أدخل رمز المسؤول لتأكيد الحذف:');
+      if (!adminPin) return;
+      const res = await fetch(`/api/users/${userId}?adminPin=${encodeURIComponent(adminPin)}`, { method: 'DELETE' });
+      const d = await res.json();
+      if (!res.ok) return alert(d.error || 'خطأ');
+      loadUsersTable(false);
+    }
+
+    async function loadNetwork() {
+      const d = await (await fetch('/api/network')).json();
+      byId('netUrls').innerHTML = d.urls.length
+        ? d.urls.map((u) => `
+            <div class="url-box">
+              <div><b>${u.iface}</b><div class="url-code">${u.url}</div></div>
+              <button class="mini" onclick="copyText('${u.url}')">📋 نسخ الرابط</button>
+            </div>`).join('')
+        : '<p>لم يُعثر على شبكة Wi-Fi نشطة؛ تأكد من اتصال الحاسوب بالراوتر.</p>';
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt).then(() => alert('تم نسخ الرابط: ' + txt));
+    }
+
+    async function testPing() {
+      const d = await (await fetch('/api/ping')).json();
+      byId('netStatus').textContent = d.ok ? `✅ الخادم يعمل على المنفذ ${d.port}` : '❌ تعذر الاتصال';
+    }
+
+    function printTicket(title, lines) {
+      const w = window.open('', '', 'width=320,height=500');
+      if (!w) return;
+      w.document.write(`<html dir="rtl"><body style="font-family:monospace;font-size:13px;width:270px"><h3>${title}</h3>${lines.map((l) => `<div>${l}</div>`).join('')}<hr></body></html>`);
+      w.document.close();
+      w.print();
+    }
+
     async function loadShift() {
       const { shift } = await (await fetch('/api/shift/' + currentUser.id)).json();
       if (!shift) return switchAccount();
       byId('shiftStats').textContent = `بداية: ${shift.openingCash.toFixed(2)} | نقداً: ${shift.cashSales.toFixed(2)} | بطاقة: ${shift.cardSales.toFixed(2)} | مصاريف: ${shift.expensesTotal.toFixed(2)} | المتوقع بالصندوق: ${shift.expectedCash.toFixed(2)} DH`;
-      byId('exBody').innerHTML = shift.expenses.map((e) => `<tr><td>${e.label}</td><td>${Number(e.amount).toFixed(2)}</td><td>${e.date.slice(0, 16).replace('T', ' ')}</td></tr>`).join('');
+      byId('exBody').innerHTML = shift.expenses.map((e) =>
+        `<tr><td>${e.label}</td><td>${Number(e.amount).toFixed(2)}</td><td>${e.date.slice(0, 16).replace('T', ' ')}</td></tr>`
+      ).join('');
     }
+
     async function closeShift() {
-      const res = await fetch('/api/shift/close', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, pin: byId('clPin').value, countedCash: byId('clCounted').value, note: byId('clNote').value }) });
+      const res = await fetch('/api/shift/close', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: currentUser.id,
+          pin: byId('clPin').value,
+          countedCash: byId('clCounted').value,
+          note: byId('clNote').value
+        })
+      });
       const d = await res.json();
       if (!res.ok) return alert(d.error || 'خطأ');
       const c = d.closure;
-      alert(`Clôture ${c.userName} | المتوقع: ${c.expectedCash} DH | المحسوب: ${c.countedCash} DH | الفارق: ${c.diff} DH`);
+      printTicket('SAMAVA - Clôture', [
+        `المستخدم: ${c.userName}`,
+        `نقداً: ${c.cashSales} DH`,
+        `بطاقة: ${c.cardSales} DH`,
+        `مصاريف: ${c.expensesTotal} DH`,
+        `المتوقع: ${c.expectedCash} DH`,
+        `المحسوب: ${c.countedCash} DH`,
+        `الفارق: ${c.diff} DH`
+      ]);
       byId('clCounted').value = byId('clPin').value = byId('clNote').value = '';
       switchAccount();
     }
+
     async function addExpense() {
       await fetch('/api/expense', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          label: byId('exLabel').value,
-          amount: byId('exAmount').value,
-          userId: currentUser.id
-        })
+        body: JSON.stringify({ label: byId('exLabel').value, amount: byId('exAmount').value, userId: currentUser.id })
       });
       byId('exLabel').value = byId('exAmount').value = '';
       loadShift();
     }
+
     async function loadStock() {
       products = await (await fetch('/api/inventaire')).json();
       byId('stockBody').innerHTML = products.map((p) =>
         `<tr><td>${p.barcode}</td><td>${p.name}</td><td>${p.stock}</td><td>${p.hasCount ? p.counted : '-'}</td><td>${p.hasCount ? p.ecart : '-'}</td><td>${p.cost.toFixed(2)}</td><td>${p.price.toFixed(2)}</td></tr>`
       ).join('');
     }
+
     async function saveProduct() {
       await fetch('/api/product', {
         method: 'POST',
@@ -224,49 +590,13 @@
       ['pBarcode', 'pName', 'pStock', 'pCost', 'pPrice'].forEach((k) => { byId(k).value = ''; });
       loadStock();
     }
+
     async function applyStock() {
       if (!confirm('اعتماد جرد هاتف SAMAVA في السطوك؟')) return;
       await fetch('/api/apply', { method: 'POST' });
       loadStock();
     }
-    function addToCart() {
-      const code = byId('posScan').value.trim();
-      byId('posScan').value = '';
-      const p = products.find((x) => x.barcode === code);
-      if (!p) return alert('المنتج غير مسجل');
-      const found = cart.find((x) => x.barcode === code);
-      if (found) found.qty++;
-      else cart.push({ barcode: p.barcode, name: p.name, price: p.price, qty: 1 });
-      renderCart();
-    }
-    function removeCart(i) {
-      cart.splice(i, 1);
-      renderCart();
-    }
-    function calcChange() {
-      const total = cart.reduce((s, c) => s + c.qty * c.price, 0);
-      const paid = Number(byId('paidCash').value) || 0;
-      const change = paid > total ? paid - total : 0;
-      byId('cartTotal').textContent = `المجموع: ${total.toFixed(2)} DH | الباقي للزبون: ${change.toFixed(2)} DH`;
-    }
-    function renderCart() {
-      byId('cartBody').innerHTML = cart.map((c, i) =>
-        `<tr><td>${c.name}</td><td>${c.qty}</td><td>${c.price.toFixed(2)}</td><td>${(c.qty * c.price).toFixed(2)}</td><td><button class="warn" onclick="removeCart(${i})">X</button></td></tr>`
-      ).join('');
-      calcChange();
-    }
-    async function checkout(payMethod) {
-      if (!cart.length) return;
-      await fetch('/api/sale', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: cart, userId: currentUser.id, payMethod })
-      });
-      cart = [];
-      byId('paidCash').value = '';
-      renderCart();
-      loadStock();
-    }
+
     async function loadBackup() {
       const d = await (await fetch('/api/backup/status')).json();
       byId('bkMinutes').value = String(d.backupMinutes);
@@ -275,6 +605,7 @@
         ? 'آخر نسخة: ' + d.lastBackupAt.slice(0, 19).replace('T', ' ')
         : 'لم تُؤخذ نسخة بعد';
     }
+
     async function saveBackup() {
       await fetch('/api/backup/config', {
         method: 'POST',
@@ -283,32 +614,20 @@
       });
       loadBackup();
     }
+
     async function backupNow() {
       const d = await (await fetch('/api/backup/now', { method: 'POST' })).json();
       alert(d.ok ? 'تم حفظ النسخة الاحتياطية' : d.error);
       loadBackup();
     }
-    async function addUser() {
-      const res = await fetch('/api/users', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: byId('uName').value,
-          pin: byId('uPin').value,
-          adminPin: byId('uAdminPin').value
-        })
-      });
-      const d = await res.json();
-      if (!res.ok) return alert(d.error || 'خطأ');
-      byId('uName').value = byId('uPin').value = byId('uAdminPin').value = '';
-      alert('تمت إضافة المستخدم');
-    }
+
     async function loadClosures() {
       const list = await (await fetch('/api/closures')).json();
       byId('clBody').innerHTML = list.map((c) =>
         `<tr><td>${c.userName}</td><td>${c.cashSales.toFixed(2)}</td><td>${c.cardSales.toFixed(2)}</td><td>${c.expensesTotal.toFixed(2)}</td><td>${c.expectedCash.toFixed(2)}</td><td>${c.countedCash.toFixed(2)}</td><td class="${c.diff < 0 ? 'neg' : c.diff > 0 ? 'pos' : ''}">${c.diff.toFixed(2)}</td><td>${c.closedAt.slice(0, 16).replace('T', ' ')}</td></tr>`
       ).join('');
     }
+
     byId('posScan').addEventListener('keydown', (e) => { if (e.key === 'Enter') addToCart(); });
     showView('login');
   </script>
