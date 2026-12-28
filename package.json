@@ -1,0 +1,36 @@
+{
+  "name": "samava-pos-allwin",
+  "version": "1.0.0",
+  "description": "SAMAVA Caisse All Windows",
+  "main": "main.js",
+  "scripts": {
+    "build:win": "electron-builder --win nsis --ia32 --x64"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "electron": "22.3.27",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.samava.pos.allwin",
+    "productName": "SAMAVA Caisse",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["ia32", "x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  }
+}
