@@ -1,0 +1,62 @@
+name: Build All Windows EXE
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pillow
+      - run: |
+          python -c "
+          import os
+          from PIL import Image, ImageDraw, ImageFont
+
+          os.makedirs('build', exist_ok=True)
+          S = 512
+          base = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+          draw = ImageDraw.Draw(base)
+
+          dark = (17, 24, 39, 255)
+          gold = (234, 179, 8, 255)
+          white = (255, 255, 255, 255)
+
+          draw.rounded_rectangle([16, 16, S - 16, S - 16], radius=96, fill=dark, outline=gold, width=14)
+
+          font_main = ImageFont.truetype(r'C:\Windows\Fonts\arialbd.ttf', 84)
+          label = 'SAMAVA'
+          b1 = draw.textbbox((0, 0), label, font=font_main)
+          w1, h1 = b1[2] - b1[0], b1[3] - b1[1]
+          draw.text(((S - w1) / 2 - b1[0], 195 - h1 / 2 - b1[1]), label, fill=white, font=font_main)
+
+          font_sub = ImageFont.truetype(r'C:\Windows\Fonts\arialbd.ttf', 42)
+          sub = 'CAISSE'
+          b2 = draw.textbbox((0, 0), sub, font=font_sub)
+          w2, h2 = b2[2] - b2[0], b2[3] - b2[1]
+          draw.text(((S - w2) / 2 - b2[0], 282 - h2 / 2 - b2[1]), sub, fill=gold, font=font_sub)
+
+          bars = [3, 2, 5, 2, 2, 6, 2, 4, 2, 5, 3, 2, 4, 2]
+          total_w = sum(bw * 5 + 5 for bw in bars)
+          bx = (S - total_w) // 2
+          for idx, bw in enumerate(bars):
+              if idx % 2 == 0:
+                  draw.rectangle([bx, 336, bx + bw * 5, 392], fill=gold)
+              bx += bw * 5 + 5
+
+          base.save('build/icon.ico', format='ICO', sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+          "
+      - run: npm install
+      - run: npm run build:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: samava-pos-allwin
+          path: dist/*.exe
