@@ -4,7 +4,7 @@
   "description": "SAMAVA Caisse All Windows",
   "main": "main.js",
   "scripts": {
-    "build:win": "electron-builder --win nsis --ia32 --x64 --publish never""
+    "build:win": "electron-builder --win nsis --ia32 --x64 --publish never"
   },
   "dependencies": {
     "express": "^4.19.2"
