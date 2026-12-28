@@ -1,6 +1,21 @@
 const express = require('express');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+
+function getLocalUrls(port) {
+  const urls = [];
+  const nets = os.networkInterfaces();
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name] || []) {
+      const isV4 = net.family === 'IPv4' || net.family === 4;
+      if (isV4 && !net.internal) {
+        urls.push({ iface: name, ip: net.address, url: `http://${net.address}:${port}` });
+      }
+    }
+  }
+  return urls;
+}
 
 function startServer(dataDir, port = 3001) {
   const app = express();
@@ -21,9 +36,9 @@ function startServer(dataDir, port = 3001) {
   const defaultDB = {
     settings: { shopName: 'SAMAVA', adminPin: '1234', backupMinutes: 10, backupDir: '' },
     users: [
-      { id: 'u1', name: 'المسؤول', pin: '1234', role: 'admin' },
-      { id: 'u2', name: 'كاشير 1', pin: '1111', role: 'cashier' },
-      { id: 'u3', name: 'كاشير 2', pin: '2222', role: 'cashier' }
+      { id: 'u1', name: 'المسؤول', pin: '1234', role: 'admin', phone: '', note: 'إدارة كاملة' },
+      { id: 'u2', name: 'كاشير 1', pin: '1111', role: 'cashier', phone: '', note: 'الفترة الصباحية' },
+      { id: 'u3', name: 'كاشير 2', pin: '2222', role: 'cashier', phone: '', note: 'الفترة المسائية' }
     ],
     activeShifts: {},
     closures: [],
@@ -75,24 +90,69 @@ function startServer(dataDir, port = 3001) {
     };
   }
 
+  app.get('/api/ping', (req, res) => {
+    res.json({ ok: true, app: 'SAMAVA Caisse', port, time: new Date().toISOString() });
+  });
+
+  app.get('/api/network', (req, res) => {
+    res.json({ port, hostname: os.hostname(), urls: getLocalUrls(port) });
+  });
+
   app.get('/api/users', (req, res) => {
     const db = readDB();
+    const withPins = req.query.adminPin && String(req.query.adminPin) === String(db.settings.adminPin);
     res.json(db.users.map((u) => ({
       id: u.id,
       name: u.name,
-      role: u.role,
+      role: u.role || 'cashier',
+      phone: u.phone || '',
+      note: u.note || '',
+      pin: withPins ? String(u.pin) : '••••',
       hasOpenShift: Boolean(db.activeShifts[u.id])
     })));
   });
 
   app.post('/api/users', (req, res) => {
-    const { name, pin, role = 'cashier', adminPin } = req.body;
+    const { name, pin, role = 'cashier', phone = '', note = '', adminPin } = req.body;
     const db = readDB();
     if (String(adminPin) !== String(db.settings.adminPin)) {
       return res.status(403).json({ error: 'رمز المسؤول غير صحيح' });
     }
     if (!name || !pin) return res.status(400).json({ error: 'الاسم ورمز PIN ضروريان' });
-    db.users.push({ id: 'u' + Date.now(), name: String(name).trim(), pin: String(pin).trim(), role });
+    db.users.push({
+      id: 'u' + Date.now(),
+      name: String(name).trim(),
+      pin: String(pin).trim(),
+      role,
+      phone: String(phone).trim(),
+      note: String(note).trim()
+    });
+    writeDB(db);
+    res.json({ ok: true });
+  });
+
+  app.post('/api/users/pin', (req, res) => {
+    const { userId, newPin, adminPin } = req.body;
+    const db = readDB();
+    if (String(adminPin) !== String(db.settings.adminPin)) {
+      return res.status(403).json({ error: 'رمز المسؤول غير صحيح' });
+    }
+    const u = db.users.find((x) => x.id === userId);
+    if (!u || !newPin) return res.status(400).json({ error: 'بيانات ناقصة' });
+    u.pin = String(newPin).trim();
+    if (u.role === 'admin' && u.id === 'u1') db.settings.adminPin = u.pin;
+    writeDB(db);
+    res.json({ ok: true });
+  });
+
+  app.delete('/api/users/:id', (req, res) => {
+    const db = readDB();
+    if (String(req.query.adminPin) !== String(db.settings.adminPin)) {
+      return res.status(403).json({ error: 'رمز المسؤول غير صحيح' });
+    }
+    if (req.params.id === 'u1') return res.status(400).json({ error: 'لا يمكن حذف حساب المسؤول الرئيسي' });
+    if (db.activeShifts[req.params.id]) return res.status(400).json({ error: 'أغلق نوبة المستخدم أولاً' });
+    db.users = db.users.filter((u) => u.id !== req.params.id);
     writeDB(db);
     res.json({ ok: true });
   });
@@ -122,8 +182,7 @@ function startServer(dataDir, port = 3001) {
   });
 
   app.get('/api/shift/:userId', (req, res) => {
-    const db = readDB();
-    res.json({ shift: computeShift(db, req.params.userId) });
+    res.json({ shift: computeShift(readDB(), req.params.userId) });
   });
 
   app.post('/api/shift/close', (req, res) => {
@@ -225,7 +284,8 @@ function startServer(dataDir, port = 3001) {
     res.json({ ok: true });
   });
 
-    app.post('/api/sale', (req, res) => {
+  app.post('/api/sale', (req, res) => {
+  app.post('/api/sale', (req, res) => {
     const { items = [], userId, payMethod = 'cash', discount = 0 } = req.body;
     if (!items.length) return res.status(400).json({ error: 'السلة فارغة' });
     const db = readDB();
@@ -272,9 +332,6 @@ function startServer(dataDir, port = 3001) {
     };
     db.sales.unshift(sale);
     writeDB(db);
-    res.json({ ok: true, sale });
-  });
-
     res.json({ ok: true, sale });
   });
 
