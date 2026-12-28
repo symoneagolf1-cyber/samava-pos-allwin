@@ -62,6 +62,7 @@
       <div class="tile" onclick="showView('network')"><span class="ico">📡</span>الشبكة وربط الهاتف<small>عنوان IP المحلي لتطبيق SAMAVA</small></div>
       <div class="tile" onclick="showView('backup')"><span class="ico">💾</span>النسخ الاحتياطي والسجل<small>حفظ تلقائي وتقارير Clôture</small></div>
     </div>
+
     <div id="view-pos" class="hide">
       <div class="card">
         <div style="font-size:12px;font-weight:bold;color:#475569;margin-bottom:6px">أزرار سريعة (منتجات بدون باركود)</div>
@@ -101,7 +102,6 @@
         <h3 id="cartTotal">المجموع: 0.00 DH | الباقي للزبون: 0.00 DH</h3>
       </div>
     </div>
-
     <div id="view-cash" class="hide">
       <div class="card">
         <h3 id="shiftStats"></h3>
@@ -309,7 +309,6 @@
       byId('userBadge').textContent = `👤 ${currentUser.name} (${roleLabel(currentUser.role)})`;
       showView('home');
     }
-
     function renderQuickGrid() {
       const box = byId('quickGrid');
       if (!box) return;
@@ -365,6 +364,7 @@
       byId('discVal').value = '0';
       renderCart();
     }
+
     function addToCart() {
       const q = byId('posScan').value.trim();
       byId('posScan').value = '';
@@ -387,7 +387,6 @@
       cart.splice(i, 1);
       renderCart();
     }
-
     function setPaid(v) {
       byId('paidCash').value = v;
       calcChange();
@@ -486,7 +485,6 @@
           </tr>`;
       }).join('');
     }
-
     async function saveUserPerms(userId) {
       const adminPin = (byId('revealPin').value || '').trim() || prompt('أدخل رمز المسؤول لحفظ الصلاحيات:');
       if (!adminPin) return;
@@ -563,7 +561,7 @@
 
     async function testPing() {
       const d = await (await fetch('/api/ping')).json();
-      byId('netStatus').textContent = d.ok ? ` الخادم يعمل على المنفذ ${d.port}` : ' تعذر الاتصال';
+      byId('netStatus').textContent = d.ok ? `✅ الخادم يعمل على المنفذ ${d.port}` : '❌ تعذر الاتصال';
     }
 
     function printTicket(title, lines) {
@@ -597,9 +595,6 @@
       const d = await res.json();
       if (!res.ok) return alert(d.error || 'خطأ');
       const c = d.closure;
-      printTicket('SAMAVA - Clôture', [
-        `المستخدم: ${c.userName}`,
-        `نقداً: ${c.cashSales} DH`,
       printTicket('SAMAVA - Clôture', [
         `المستخدم: ${c.userName}`,
         `نقداً: ${c.cashSales} DH`,
