@@ -285,12 +285,25 @@
       showView('login');
     }
 
-    async function loadUsersLogin() {
-      const users = await (await fetch('/api/users')).json();
+       async function loadUsersLogin() {
+      const fallback = [
+        { id: 'u1', name: 'المسؤول', role: 'admin', hasOpenShift: false },
+        { id: 'u2', name: 'كاشير 1', role: 'cashier', hasOpenShift: false },
+        { id: 'u3', name: 'كاشير 2', role: 'cashier', hasOpenShift: false }
+      ];
+      let users = fallback;
+      try {
+        const res = await fetch('/api/users');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) users = data;
+        }
+      } catch (e) {}
       byId('loginUser').innerHTML = users.map((u) =>
         `<option value="${u.id}">${u.name} - ${roleLabel(u.role)}${u.hasOpenShift ? ' (مفتوحة)' : ''}</option>`
       ).join('');
     }
+
 
     async function openShift() {
       const res = await fetch('/api/shift/open', {
