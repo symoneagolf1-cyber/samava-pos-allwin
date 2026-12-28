@@ -34,7 +34,16 @@ function startServer(dataDir, port = 3001) {
   const defaultBackupDir = path.join(dataDir, 'backups');
 
   const defaultDB = {
-    settings: { shopName: 'SAMAVA', adminPin: '1234', backupMinutes: 10, backupDir: '' },
+    settings: {
+      shopName: 'SAMAVA',
+      adminPin: '1234',
+      backupMinutes: 10,
+      backupDir: '',
+      ticketAddress: '',
+      ticketPhone: '',
+      ticketFooter: 'شكراً لزيارتكم',
+      ticketWidth: '80mm'
+    },
     users: [
       { id: 'u1', name: 'المسؤول', pin: '1234', role: 'admin', phone: '', note: 'إدارة كاملة' },
       { id: 'u2', name: 'كاشير 1', pin: '1111', role: 'cashier', phone: '', note: 'الفترة الصباحية' },
@@ -65,7 +74,7 @@ function startServer(dataDir, port = 3001) {
   };
   const writeDB = (db) => fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
 
-  const ALL_PERMS = ['pos', 'editPrice', 'cash', 'stock', 'network', 'users', 'backup'];
+  const ALL_PERMS = ['pos', 'editPrice', 'cash', 'stock', 'network', 'users', 'backup', 'ticket'];
   function defaultPerms(role) {
     if (role === 'admin') return [...ALL_PERMS];
     if (role === 'stock') return ['stock', 'network'];
@@ -105,6 +114,28 @@ function startServer(dataDir, port = 3001) {
     res.json({ port, hostname: os.hostname(), urls: getLocalUrls(port) });
   });
 
+  app.get('/api/ticket', (req, res) => {
+    const s = readDB().settings || {};
+    res.json({
+      shopName: s.shopName || 'SAMAVA',
+      address: s.ticketAddress || '',
+      phone: s.ticketPhone || '',
+      footer: s.ticketFooter || 'شكراً لزيارتكم',
+      width: s.ticketWidth === '58mm' ? '58mm' : '80mm'
+    });
+  });
+
+  app.post('/api/ticket', (req, res) => {
+    const db = readDB();
+    db.settings.shopName = String(req.body.shopName || 'SAMAVA').trim();
+    db.settings.ticketAddress = String(req.body.address || '').trim();
+    db.settings.ticketPhone = String(req.body.phone || '').trim();
+    db.settings.ticketFooter = String(req.body.footer || '').trim();
+    db.settings.ticketWidth = req.body.width === '58mm' ? '58mm' : '80mm';
+    writeDB(db);
+    res.json({ ok: true });
+  });
+
   app.get('/api/users', (req, res) => {
     const db = readDB();
     const withPins = req.query.adminPin && String(req.query.adminPin) === String(db.settings.adminPin);
@@ -140,16 +171,19 @@ function startServer(dataDir, port = 3001) {
     res.json({ ok: true });
   });
 
-  app.post('/api/users/pin', (req, res) => {
-    const { userId, newPin, adminPin } = req.body;
+  app.post('/api/users/update', (req, res) => {
+    const { userId, name, pin, adminPin } = req.body;
     const db = readDB();
     if (String(adminPin) !== String(db.settings.adminPin)) {
       return res.status(403).json({ error: 'رمز المسؤول غير صحيح' });
     }
     const u = db.users.find((x) => x.id === userId);
-    if (!u || !newPin) return res.status(400).json({ error: 'بيانات ناقصة' });
-    u.pin = String(newPin).trim();
-    if (u.role === 'admin' && u.id === 'u1') db.settings.adminPin = u.pin;
+    if (!u) return res.status(404).json({ error: 'المستخدم غير موجود' });
+    if (name && String(name).trim()) u.name = String(name).trim();
+    if (pin && String(pin).trim() && String(pin).trim() !== '••••') {
+      u.pin = String(pin).trim();
+      if (u.id === 'u1') db.settings.adminPin = u.pin;
+    }
     writeDB(db);
     res.json({ ok: true });
   });
@@ -173,8 +207,10 @@ function startServer(dataDir, port = 3001) {
     if (String(req.query.adminPin) !== String(db.settings.adminPin)) {
       return res.status(403).json({ error: 'رمز المسؤول غير صحيح' });
     }
-    if (req.params.id === 'u1') return res.status(400).json({ error: 'لا يمكن حذف حساب المسؤول الرئيسي' });
-    if (db.activeShifts[req.params.id]) return res.status(400).json({ error: 'أغلق نوبة المستخدم أولاً' });
+    if (req.params.id === 'u1') {
+      return res.status(400).json({ error: 'لا يمكن حذف حساب المسؤول الرئيسي' });
+    }
+    delete db.activeShifts[req.params.id];
     db.users = db.users.filter((u) => u.id !== req.params.id);
     writeDB(db);
     res.json({ ok: true });
@@ -208,6 +244,7 @@ function startServer(dataDir, port = 3001) {
       shift: computeShift(db, user.id)
     });
   });
+
   app.get('/api/shift/:userId', (req, res) => {
     res.json({ shift: computeShift(readDB(), req.params.userId) });
   });
@@ -324,6 +361,7 @@ function startServer(dataDir, port = 3001) {
 
     for (const it of items) {
       const qty = Math.max(1, Number(it.qty) || 1);
+  
       if (it.isFree) {
         const freePrice = Math.max(0, Number(it.price) || 0);
         subtotal += freePrice * qty;
