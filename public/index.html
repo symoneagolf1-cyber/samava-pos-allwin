@@ -62,7 +62,6 @@
       <div class="tile" onclick="showView('network')"><span class="ico">📡</span>الشبكة وربط الهاتف<small>عنوان IP المحلي لتطبيق SAMAVA</small></div>
       <div class="tile" onclick="showView('backup')"><span class="ico">💾</span>النسخ الاحتياطي والسجل<small>حفظ تلقائي وتقارير Clôture</small></div>
     </div>
-
     <div id="view-pos" class="hide">
       <div class="card">
         <div style="font-size:12px;font-weight:bold;color:#475569;margin-bottom:6px">أزرار سريعة (منتجات بدون باركود)</div>
@@ -222,7 +221,6 @@
       </div>
     </div>
   </div>
-
   <script>
     let currentUser = null;
     let products = [];
@@ -311,6 +309,7 @@
       byId('userBadge').textContent = `👤 ${currentUser.name} (${roleLabel(currentUser.role)})`;
       showView('home');
     }
+
     function renderQuickGrid() {
       const box = byId('quickGrid');
       if (!box) return;
@@ -366,7 +365,6 @@
       byId('discVal').value = '0';
       renderCart();
     }
-
     function addToCart() {
       const q = byId('posScan').value.trim();
       byId('posScan').value = '';
@@ -554,12 +552,6 @@
         ? d.urls.map((u) => `
             <div class="url-box">
               <div><b>${u.iface}</b><div class="url-code">${u.url}</div></div>
-    async function loadNetwork() {
-      const d = await (await fetch('/api/network')).json();
-      byId('netUrls').innerHTML = d.urls.length
-        ? d.urls.map((u) => `
-            <div class="url-box">
-              <div><b>${u.iface}</b><div class="url-code">${u.url}</div></div>
               <button class="mini" onclick="copyText('${u.url}')">📋 نسخ الرابط</button>
             </div>`).join('')
         : '<p>لم يُعثر على شبكة Wi-Fi نشطة؛ تأكد من اتصال الحاسوب بالراوتر.</p>';
@@ -571,7 +563,7 @@
 
     async function testPing() {
       const d = await (await fetch('/api/ping')).json();
-      byId('netStatus').textContent = d.ok ? `✅ الخادم يعمل على المنفذ ${d.port}` : '❌ تعذر الاتصال';
+      byId('netStatus').textContent = d.ok ? ` الخادم يعمل على المنفذ ${d.port}` : ' تعذر الاتصال';
     }
 
     function printTicket(title, lines) {
@@ -608,6 +600,9 @@
       printTicket('SAMAVA - Clôture', [
         `المستخدم: ${c.userName}`,
         `نقداً: ${c.cashSales} DH`,
+      printTicket('SAMAVA - Clôture', [
+        `المستخدم: ${c.userName}`,
+        `نقداً: ${c.cashSales} DH`,
         `بطاقة: ${c.cardSales} DH`,
         `مصاريف: ${c.expensesTotal} DH`,
         `المتوقع: ${c.expectedCash} DH`,
@@ -622,7 +617,11 @@
       await fetch('/api/expense', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ label: byId('exLabel').value, amount: byId('exAmount').value, userId: currentUser.id })
+        body: JSON.stringify({
+          label: byId('exLabel').value,
+          amount: byId('exAmount').value,
+          userId: currentUser.id
+        })
       });
       byId('exLabel').value = byId('exAmount').value = '';
       loadShift();
@@ -670,7 +669,10 @@
       await fetch('/api/backup/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ backupMinutes: byId('bkMinutes').value, backupDir: byId('bkDir').value })
+        body: JSON.stringify({
+          backupMinutes: byId('bkMinutes').value,
+          backupDir: byId('bkDir').value
+        })
       });
       loadBackup();
     }
