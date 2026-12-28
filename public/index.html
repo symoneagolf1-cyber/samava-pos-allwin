@@ -577,13 +577,20 @@
       byId('netStatus').textContent = d.ok ? `✅ الخادم يعمل على المنفذ ${d.port}` : '❌ تعذر الاتصال';
     }
 
-    function printTicket(title, lines) {
+        function printTicket(title, lines) {
       const w = window.open('', '', 'width=320,height=500');
       if (!w) return;
       w.document.write(`<html dir="rtl"><body style="font-family:monospace;font-size:13px;width:270px"><h3>${title}</h3>${lines.map((l) => `<div>${l}</div>`).join('')}<hr></body></html>`);
       w.document.close();
-      w.print();
+      w.focus();
+      setTimeout(() => {
+        w.print();
+        w.close();
+        window.focus();
+      }, 150);
     }
+
+    
 
     async function loadShift() {
       const { shift } = await (await fetch('/api/shift/' + currentUser.id)).json();
