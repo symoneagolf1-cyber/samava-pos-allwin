@@ -65,6 +65,13 @@ function startServer(dataDir, port = 3001) {
   };
   const writeDB = (db) => fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
 
+  const ALL_PERMS = ['pos', 'editPrice', 'cash', 'stock', 'network', 'users', 'backup'];
+  function defaultPerms(role) {
+    if (role === 'admin') return [...ALL_PERMS];
+    if (role === 'stock') return ['stock', 'network'];
+    return ['pos', 'cash', 'network'];
+  }
+  const getUserPerms = (u) => (Array.isArray(u.perms) ? u.perms : defaultPerms(u.role || 'cashier'));
   function computeShift(db, userId) {
     const shift = db.activeShifts[userId];
     if (!shift) return null;
@@ -108,6 +115,7 @@ function startServer(dataDir, port = 3001) {
       phone: u.phone || '',
       note: u.note || '',
       pin: withPins ? String(u.pin) : '••••',
+      perms: u.id === 'u1' ? [...ALL_PERMS] : getUserPerms(u),
       hasOpenShift: Boolean(db.activeShifts[u.id])
     })));
   });
@@ -125,7 +133,8 @@ function startServer(dataDir, port = 3001) {
       pin: String(pin).trim(),
       role,
       phone: String(phone).trim(),
-      note: String(note).trim()
+      note: String(note).trim(),
+      perms: defaultPerms(role)
     });
     writeDB(db);
     res.json({ ok: true });
@@ -143,6 +152,20 @@ function startServer(dataDir, port = 3001) {
     if (u.role === 'admin' && u.id === 'u1') db.settings.adminPin = u.pin;
     writeDB(db);
     res.json({ ok: true });
+  });
+
+  app.post('/api/users/perms', (req, res) => {
+    const { userId, perms, adminPin } = req.body;
+    const db = readDB();
+    if (String(adminPin) !== String(db.settings.adminPin)) {
+      return res.status(403).json({ error: 'رمز المسؤول غير صحيح' });
+    }
+    const u = db.users.find((x) => x.id === userId);
+    if (!u) return res.status(404).json({ error: 'المستخدم غير موجود' });
+    const clean = Array.isArray(perms) ? perms.filter((p) => ALL_PERMS.includes(p)) : [];
+    u.perms = u.id === 'u1' ? [...ALL_PERMS] : clean;
+    writeDB(db);
+    res.json({ ok: true, perms: u.perms });
   });
 
   app.delete('/api/users/:id', (req, res) => {
@@ -176,11 +199,15 @@ function startServer(dataDir, port = 3001) {
     }
     res.json({
       ok: true,
-      user: { id: user.id, name: user.name, role: user.role },
+      user: {
+        id: user.id,
+        name: user.name,
+        role: user.role,
+        perms: user.id === 'u1' ? [...ALL_PERMS] : getUserPerms(user)
+      },
       shift: computeShift(db, user.id)
     });
   });
-
   app.get('/api/shift/:userId', (req, res) => {
     res.json({ shift: computeShift(readDB(), req.params.userId) });
   });
@@ -285,14 +312,13 @@ function startServer(dataDir, port = 3001) {
   });
 
   app.post('/api/sale', (req, res) => {
-  app.post('/api/sale', (req, res) => {
     const { items = [], userId, payMethod = 'cash', discount = 0 } = req.body;
     if (!items.length) return res.status(400).json({ error: 'السلة فارغة' });
     const db = readDB();
     const shift = db.activeShifts[userId];
     if (!shift) return res.status(400).json({ error: 'افتح نوبة المستخدم أولاً' });
     const actor = db.users.find((u) => u.id === userId);
-    const isAdmin = Boolean(actor && actor.role === 'admin');
+    const canEditPrice = Boolean(actor && (actor.id === 'u1' || getUserPerms(actor).includes('editPrice')));
     let subtotal = 0;
     const cleanItems = [];
 
@@ -307,10 +333,10 @@ function startServer(dataDir, port = 3001) {
       const p = db.products.find((x) => String(x.barcode) === String(it.barcode));
       if (!p) continue;
       const customPrice = Number(it.price);
-      const unitPrice = isAdmin && !Number.isNaN(customPrice) && customPrice >= 0
+      const unitPrice = canEditPrice && !Number.isNaN(customPrice) && customPrice >= 0
         ? customPrice
         : (Number(p.price) || 0);
-      if (isAdmin && unitPrice !== Number(p.price)) p.price = unitPrice;
+      if (canEditPrice && unitPrice !== Number(p.price)) p.price = unitPrice;
       p.stock = (Number(p.stock) || 0) - qty;
       subtotal += unitPrice * qty;
       cleanItems.push({ barcode: p.barcode, name: p.name, qty, price: unitPrice });
