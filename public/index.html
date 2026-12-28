@@ -10,7 +10,7 @@
     header h1 { margin: 0; font-size: 17px; }
     .head-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .badge { background: rgba(255,255,255,.18); padding: 6px 10px; border-radius: 8px; font-size: 13px; }
-    .container { max-width: 1140px; margin: 18px auto; padding: 0 14px; }
+    .container { max-width: 1180px; margin: 18px auto; padding: 0 14px; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
     .tile { background: #fff; border-radius: 14px; padding: 24px 14px; text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.08); font-size: 16px; font-weight: bold; border: 2px solid transparent; }
     .tile:hover { border-color: #0f766e; }
@@ -24,7 +24,7 @@
     button.sec { background: #334155; }
     button.blue { background: #0369a1; }
     button.warn { background: #b91c1c; }
-    button.mini { padding: 5px 9px; font-size: 12px; }
+    button.mini { padding: 5px 9px; font-size: 12px; margin: 2px; }
     .url-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .url-code { direction: ltr; font-family: Consolas, monospace; font-size: 15px; font-weight: bold; color: #0369a1; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -58,7 +58,7 @@
       <div class="tile" onclick="showView('pos')"><span class="ico">🧾</span>الكاشير والبيع<small>مسح الباركود، الصرف، والطباعة</small></div>
       <div class="tile" onclick="showView('cash')"><span class="ico">🔒</span>صندوقي و Clôture<small>المصاريف وإغلاق نوبة العامل</small></div>
       <div class="tile" onclick="showView('stock')"><span class="ico">📦</span>السطوك وجرد SAMAVA<small>الأثمان واستقبال جرد الهاتف</small></div>
-      <div class="tile" onclick="showView('users')"><span class="ico">👥</span>المستخدمون والأكواد<small>إضافة العمال، الصلاحيات، و PIN</small></div>
+      <div class="tile" onclick="showView('users')"><span class="ico">👥</span>المستخدمون والصلاحيات<small>زيادة ونقصان الصلاحيات و PIN</small></div>
       <div class="tile" onclick="showView('network')"><span class="ico">📡</span>الشبكة وربط الهاتف<small>عنوان IP المحلي لتطبيق SAMAVA</small></div>
       <div class="tile" onclick="showView('backup')"><span class="ico">💾</span>النسخ الاحتياطي والسجل<small>حفظ تلقائي وتقارير Clôture</small></div>
     </div>
@@ -173,12 +173,12 @@
       </div>
       <div class="card">
         <div class="row">
-          <h3 style="margin:0;flex:1">👥 لائحة المستخدمين والأكواد</h3>
-          <input id="revealPin" type="password" placeholder="رمز المسؤول لإظهار الأكواد (1234)" style="max-width:240px" />
+          <h3 style="margin:0;flex:1">👥 لائحة المستخدمين والصلاحيات</h3>
+          <input id="revealPin" type="password" placeholder="رمز المسؤول للأكواد والصلاحيات (1234)" style="max-width:260px" />
           <button class="blue" onclick="loadUsersTable(true)">👁️ إظهار الأكواد</button>
         </div>
         <table>
-          <thead><tr><th>الاسم</th><th>الدور</th><th>الهاتف / الفترة</th><th>الحالة</th><th>رمز PIN</th><th>إجراءات</th></tr></thead>
+          <thead><tr><th>المستخدم</th><th>الصلاحيات (زيادة / نقصان)</th><th>الهاتف / الفترة</th><th>الحالة</th><th>رمز PIN</th><th>إجراءات</th></tr></thead>
           <tbody id="usersBody"></tbody>
         </table>
       </div>
@@ -231,6 +231,16 @@
     const byId = (id) => document.getElementById(id);
     const roleLabel = (r) => r === 'admin' ? '👑 مسؤول' : r === 'stock' ? '📦 مخزن' : '🧾 كاشير';
 
+    const PERM_LIST = [
+      { key: 'pos', label: 'البيع' },
+      { key: 'editPrice', label: 'تعديل الثمن' },
+      { key: 'cash', label: 'الصندوق' },
+      { key: 'stock', label: 'السطوك' },
+      { key: 'network', label: 'الشبكة' },
+      { key: 'users', label: 'المستخدمون' },
+      { key: 'backup', label: 'النسخ' }
+    ];
+
     const QUICK_ITEMS = [
       { code: 'NO-BC-1', name: 'خبز', price: 1.20, ico: '🥖' },
       { code: 'NO-BC-2', name: 'كيس بلاستيك', price: 0.50, ico: '🛍️' },
@@ -240,8 +250,24 @@
       { code: 'NO-BC-6', name: 'بيض (وحدة)', price: 1.50, ico: '🥚' }
     ];
 
+    function hasPerm(key) {
+      if (!currentUser) return false;
+      if (currentUser.id === 'u1') return true;
+      return Array.isArray(currentUser.perms) && currentUser.perms.includes(key);
+    }
+
+    function canOpen(viewName) {
+      if (!currentUser) return viewName === 'login';
+      if (viewName === 'home' || viewName === 'login') return true;
+      return hasPerm(viewName);
+    }
+
     function showView(name) {
       if (!currentUser && name !== 'login') name = 'login';
+      if (!canOpen(name)) {
+        alert('هاد الصلاحية ما مفعّلاش لهاد المستخدم');
+        name = 'home';
+      }
       ['login', 'home', 'pos', 'cash', 'stock', 'users', 'network', 'backup'].forEach((v) => {
         byId('view-' + v).classList.toggle('hide', v !== name);
       });
@@ -285,7 +311,6 @@
       byId('userBadge').textContent = `👤 ${currentUser.name} (${roleLabel(currentUser.role)})`;
       showView('home');
     }
-
     function renderQuickGrid() {
       const box = byId('quickGrid');
       if (!box) return;
@@ -395,12 +420,12 @@
     }
 
     function renderCart() {
-      const isAdmin = currentUser && currentUser.role === 'admin';
+      const canEditPrice = hasPerm('editPrice');
       byId('cartBody').innerHTML = cart.map((c, i) => `
         <tr>
           <td>${c.name}</td>
           <td><button class="mini sec" onclick="stepQty(${i},-1)">-</button> ${c.qty} <button class="mini sec" onclick="stepQty(${i},1)">+</button></td>
-          <td>${isAdmin
+          <td>${canEditPrice
             ? `<input type="number" step="0.01" min="0" value="${c.price.toFixed(2)}" style="width:88px;min-width:75px;text-align:center;padding:5px" onchange="updateCartPrice(${i}, this.value)" />`
             : c.price.toFixed(2)}</td>
           <td>${(c.qty * c.price).toFixed(2)}</td>
@@ -431,25 +456,54 @@
       cart = [];
       byId('paidCash').value = '';
       byId('discVal').value = '0';
-            renderCart();
+      renderCart();
       loadStock();
     }
 
     async function loadUsersTable(withPin) {
       const pin = withPin ? encodeURIComponent(byId('revealPin').value.trim()) : '';
       const users = await (await fetch('/api/users' + (pin ? '?adminPin=' + pin : ''))).json();
-      byId('usersBody').innerHTML = users.map((u) => `
-        <tr>
-          <td><b>${u.name}</b></td>
-          <td>${roleLabel(u.role)}</td>
-          <td>${u.phone || '-'} ${u.note ? ' / ' + u.note : ''}</td>
-          <td>${u.hasOpenShift ? '🟢 نوبة مفتوحة' : '⚪ مغلقة'}</td>
-          <td style="direction:ltr;font-weight:bold">${u.pin}</td>
-          <td>
-            <button class="mini blue" onclick="changePin('${u.id}')">تغيير PIN</button>
-            ${u.id !== 'u1' ? `<button class="mini warn" onclick="deleteUser('${u.id}')">حذف</button>` : ''}
-          </td>
-        </tr>`).join('');
+      byId('usersBody').innerHTML = users.map((u) => {
+        const uPerms = Array.isArray(u.perms) ? u.perms : [];
+        const boxes = PERM_LIST.map((p) => {
+          const checked = u.id === 'u1' || uPerms.includes(p.key) ? 'checked' : '';
+          const disabled = u.id === 'u1' ? 'disabled' : '';
+          return `<label style="display:inline-flex;align-items:center;gap:3px;margin:2px 4px;font-size:11.5px;white-space:nowrap">
+            <input type="checkbox" data-uid="${u.id}" data-perm="${p.key}" style="min-width:auto;width:auto" ${checked} ${disabled} />
+            ${p.label}
+          </label>`;
+        }).join('');
+        return `
+          <tr>
+            <td><b>${u.name}</b><br><small>${roleLabel(u.role)}</small></td>
+            <td style="text-align:right">${boxes}</td>
+            <td>${u.phone || '-'} ${u.note ? ' / ' + u.note : ''}</td>
+            <td>${u.hasOpenShift ? '🟢 مفتوحة' : '⚪ مغلقة'}</td>
+            <td style="direction:ltr;font-weight:bold">${u.pin}</td>
+            <td>
+              ${u.id !== 'u1' ? `<button class="mini" onclick="saveUserPerms('${u.id}')">حفظ الصلاحيات</button>` : ''}
+              <button class="mini blue" onclick="changePin('${u.id}')">تغيير PIN</button>
+              ${u.id !== 'u1' ? `<button class="mini warn" onclick="deleteUser('${u.id}')">حذف</button>` : ''}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    async function saveUserPerms(userId) {
+      const adminPin = (byId('revealPin').value || '').trim() || prompt('أدخل رمز المسؤول لحفظ الصلاحيات:');
+      if (!adminPin) return;
+      const perms = Array.from(document.querySelectorAll(`input[data-uid="${userId}"]:checked`))
+        .map((el) => el.getAttribute('data-perm'));
+      const res = await fetch('/api/users/perms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, perms, adminPin })
+      });
+      const d = await res.json();
+      if (!res.ok) return alert(d.error || 'خطأ');
+      if (currentUser && currentUser.id === userId) currentUser.perms = d.perms;
+      alert('تم تحديث صلاحيات المستخدم بنجاح');
+      loadUsersTable(Boolean(byId('revealPin').value));
     }
 
     async function addUser() {
@@ -494,6 +548,12 @@
       loadUsersTable(false);
     }
 
+    async function loadNetwork() {
+      const d = await (await fetch('/api/network')).json();
+      byId('netUrls').innerHTML = d.urls.length
+        ? d.urls.map((u) => `
+            <div class="url-box">
+              <div><b>${u.iface}</b><div class="url-code">${u.url}</div></div>
     async function loadNetwork() {
       const d = await (await fetch('/api/network')).json();
       byId('netUrls').innerHTML = d.urls.length
