@@ -225,23 +225,39 @@ function startServer(dataDir, port = 3001) {
     res.json({ ok: true });
   });
 
-  app.post('/api/sale', (req, res) => {
-    const { items = [], userId, payMethod = 'cash' } = req.body;
+    app.post('/api/sale', (req, res) => {
+    const { items = [], userId, payMethod = 'cash', discount = 0 } = req.body;
     if (!items.length) return res.status(400).json({ error: 'السلة فارغة' });
     const db = readDB();
     const shift = db.activeShifts[userId];
     if (!shift) return res.status(400).json({ error: 'افتح نوبة المستخدم أولاً' });
-    let total = 0;
+    const actor = db.users.find((u) => u.id === userId);
+    const isAdmin = Boolean(actor && actor.role === 'admin');
+    let subtotal = 0;
     const cleanItems = [];
+
     for (const it of items) {
+      const qty = Math.max(1, Number(it.qty) || 1);
+      if (it.isFree) {
+        const freePrice = Math.max(0, Number(it.price) || 0);
+        subtotal += freePrice * qty;
+        cleanItems.push({ barcode: 'LIBRE', name: String(it.name || 'منتج حر'), qty, price: freePrice });
+        continue;
+      }
       const p = db.products.find((x) => String(x.barcode) === String(it.barcode));
       if (!p) continue;
-      const qty = Math.max(1, Number(it.qty) || 1);
-      const unitPrice = Number(p.price) || 0;
+      const customPrice = Number(it.price);
+      const unitPrice = isAdmin && !Number.isNaN(customPrice) && customPrice >= 0
+        ? customPrice
+        : (Number(p.price) || 0);
+      if (isAdmin && unitPrice !== Number(p.price)) p.price = unitPrice;
       p.stock = (Number(p.stock) || 0) - qty;
-      total += unitPrice * qty;
+      subtotal += unitPrice * qty;
       cleanItems.push({ barcode: p.barcode, name: p.name, qty, price: unitPrice });
     }
+
+    const disc = Math.max(0, Math.min(subtotal, Number(discount) || 0));
+    const total = Number((subtotal - disc).toFixed(2));
     const sale = {
       id: Date.now(),
       date: new Date().toISOString(),
@@ -249,11 +265,16 @@ function startServer(dataDir, port = 3001) {
       userId: shift.userId,
       cashier: shift.userName,
       payMethod: payMethod === 'card' ? 'card' : 'cash',
-      total: Number(total.toFixed(2)),
+      subtotal: Number(subtotal.toFixed(2)),
+      discount: Number(disc.toFixed(2)),
+      total,
       items: cleanItems
     };
     db.sales.unshift(sale);
     writeDB(db);
+    res.json({ ok: true, sale });
+  });
+
     res.json({ ok: true, sale });
   });
 
